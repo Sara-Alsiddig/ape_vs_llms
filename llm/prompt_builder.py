@@ -70,6 +70,7 @@ APE_CONSTRAINT_DEFINITIONS = {
     "use_m": "Use operation in the solution.",
     "nuse_m": "Do not use operation in the solution.",
     "prev_m": "If 1st operation is used, then we must have used 2nd operation as a previous operation in the sequence (i.e. immediately before it).",
+    "depend_m": "If 1st operation is used, then we must have used 2nd operation prior to it.",
     "itn_m": "If 1st operation is used, then 2nd operation cannot be used subsequently.",
 }
 
@@ -157,5 +158,7 @@ def constraint_to_sentence(constraint, term_labels, tools_by_id):
         return f"The workflow must not use any step for the {names[0]}."
     if kind == "prev_m":
         return f"If the {names[0]} is used, the {names[1]} must be used immediately before it, as the previous step in the workflow."
+    if kind == "depend_m":
+        return f"If the {names[0]} is used, the {names[1]} must be used earlier in the workflow, not necessarily immediately before it."
     if kind == "itn_m":
         return f"If the {names[0]} is used, the {names[1]} must not be used later in the workflow."
