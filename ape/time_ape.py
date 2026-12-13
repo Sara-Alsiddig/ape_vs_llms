@@ -1,6 +1,7 @@
 import json
 import re
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -10,7 +11,7 @@ JAR = REPO_ROOT / "ape" / "APE-2.6.0-executable.jar"
 CONFIGS_DIR = REPO_ROOT / "ape" / "configs"
 OUT_PATH = REPO_ROOT / "results" / "ape_timing.json"
 
-USE_CASES = ["no1", "no2", "no3", "no4"]
+USE_CASES = ["no1", "no2", "no3", "no4", "no2_fixed"]
 NUM_RERUNS = 5  # same as the LLM runs
 
 def time_run(use_case, work_dir):
@@ -47,9 +48,13 @@ def time_run(use_case, work_dir):
     return {"seconds": seconds, "max_rss_mb": round(max_rss / 1e6, 1), "first_solution_s": first, "first_25_s": first_25}
 
 if __name__ == "__main__":
-    rows = []
+    # Time only the use cases named on the command line (all if none), and
+    # keep the committed rows of the others instead of re-timing them.
+    use_cases = sys.argv[1:] or USE_CASES
+    old_rows = json.loads(OUT_PATH.read_text()) if OUT_PATH.exists() else []
+    rows = [r for r in old_rows if r["use_case"] not in use_cases]
     with tempfile.TemporaryDirectory() as tmp:
-        for use_case in USE_CASES:
+        for use_case in use_cases:
             for run in range(1, NUM_RERUNS + 1):
                 row = {"use_case": use_case, "run": run, **time_run(use_case, Path(tmp))}
                 rows.append(row)

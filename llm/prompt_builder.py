@@ -1,9 +1,12 @@
 import json
 from pathlib import Path
-from tool_catalog import load_term_labels, catalog_text, load_tools
+from tool_catalog import load_term_labels, catalog_text, load_tools, DOMAIN_REF_PATH
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SPECS_DIR = REPO_ROOT / "specs"
+# Use cases whose APE config uses a patched tool annotation file get the
+# domain_ref built from that same file, so the LLMs see the tools APE searches over.
+DOMAIN_REFS = {"No2_fixed": REPO_ROOT / "domain_ref" / "domain_ref_no2.json"}
 
 TASK_FRAMING = """
 You are designing a computational workflow for a proteomics data-analysis task. You will be given:
@@ -70,6 +73,7 @@ APE_CONSTRAINT_DEFINITIONS = {
     "use_m": "Use operation in the solution.",
     "nuse_m": "Do not use operation in the solution.",
     "prev_m": "If 1st operation is used, then we must have used 2nd operation as a previous operation in the sequence (i.e. immediately before it).",
+    "depend_m": "If 1st operation is used, then we must have used 2nd operation prior to it.",
     "itn_m": "If 1st operation is used, then 2nd operation cannot be used subsequently.",
 }
 
@@ -119,14 +123,15 @@ def workflow_rules(spec):
     
 def build_prompt(use_case_id, variant="json"):
     spec = load_spec(use_case_id)
-    term_labels = load_term_labels()
+    domain_ref_path = DOMAIN_REFS.get(use_case_id, DOMAIN_REF_PATH) 
+    term_labels = load_term_labels(domain_ref_path)
     requirement = format_requirement(spec, term_labels)
     if variant == "json":
         constraints_text = (
             json.dumps(spec["constraints"], indent=2)
             + "\n\n" + constraint_definitions(spec["constraints"]))
     else:
-        tools_by_id = {t["id"]: t for t in load_tools()}
+        tools_by_id = {t["id"]: t for t in load_tools(domain_ref_path)}
         constraints_text = "\n".join(
             "- " + constraint_to_sentence(c, term_labels, tools_by_id)
             for c in spec["constraints"]
@@ -137,7 +142,7 @@ def build_prompt(use_case_id, variant="json"):
         "## Required Input/Output\n" + json.dumps(requirement, indent=2),
         "## Constraints\n" + constraints_text,
         "## Workflow Rules\n" + workflow_rules(spec),
-        "## Available Tools\n" + CATALOG_READING_NOTES + "\n" + catalog_text(),
+        "## Available Tools\n" + CATALOG_READING_NOTES + "\n" + catalog_text(domain_ref_path),
         "## Output Format\n" + OUTPUT_SCHEMA_INSTRUCTIONS,
     ]
     return "\n\n".join(sections)
@@ -157,5 +162,7 @@ def constraint_to_sentence(constraint, term_labels, tools_by_id):
         return f"The workflow must not use any step for the {names[0]}."
     if kind == "prev_m":
         return f"If the {names[0]} is used, the {names[1]} must be used immediately before it, as the previous step in the workflow."
+    if kind == "depend_m":
+        return f"If the {names[0]} is used, the {names[1]} must be used earlier in the workflow, not necessarily immediately before it."
     if kind == "itn_m":
         return f"If the {names[0]} is used, the {names[1]} must not be used later in the workflow."

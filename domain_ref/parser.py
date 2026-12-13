@@ -1,5 +1,6 @@
 import hashlib
 import json
+import sys
 from pathlib import Path
 from collections import defaultdict
 
@@ -7,8 +8,8 @@ from rdflib import RDFS, Graph, URIRef
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ONTOLOGY_PATH = REPO_ROOT / "ape/APE_UseCases/MassSpectometry/edam.owl"
-TOOL_ANNOTATIONS_PATH = REPO_ROOT / "ape/APE_UseCases/MassSpectometry/bio.tools_fragment.json"
-OUTPUT_PATH = Path(__file__).resolve().parent / "domain_ref.json"
+TOOL_ANNOTATIONS_PATH = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else REPO_ROOT / "ape/APE_UseCases/MassSpectometry/bio.tools_fragment.json"
+OUTPUT_PATH = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else Path(__file__).resolve().parent / "domain_ref.json"
 
 with open(TOOL_ANNOTATIONS_PATH) as f:
     tool_annotations = json.load(f)

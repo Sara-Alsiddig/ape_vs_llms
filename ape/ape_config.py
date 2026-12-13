@@ -28,10 +28,11 @@ RUN_SETTINGS = {
     "tool_seq_repeat": "false",
 }
 
-def build_config(use_case_id):
+def build_config(use_case_id, variant=None, tool_annotations_path=None):
     spec_path = SPECS_DIR / f"{use_case_id.lower()}.json"
     with open(spec_path) as f:
         spec = json.load(f)
+    run_name = use_case_id.lower() if variant is None else f"{use_case_id.lower()}_{variant}"
 
     config = {
         **DOMAIN_FIXED,
@@ -40,8 +41,10 @@ def build_config(use_case_id):
         "outputs": spec["outputs"],
         "solution_length": spec["solution_length"],
         "constraints": spec["constraints"],
-        "solutions_dir_path": str(RESULTS_DIR / use_case_id.lower()),
+        "solutions_dir_path": str(RESULTS_DIR / run_name),
     }
+    if tool_annotations_path is not None:
+        config["tool_annotations_path"] = str(tool_annotations_path)
     return config
 
 CONFIGS_DIR.mkdir(exist_ok=True)
@@ -53,3 +56,17 @@ for i in range(1, 5):
     with open(output_path, "w") as f:
         json.dump(config, f, indent=2)
     print(f"wrote {output_path}")
+
+config = build_config("No2", variant="gprofiler_or",
+                    tool_annotations_path=REPO_ROOT / "ape/bio.tools_fragment_no2.json")
+output_path = CONFIGS_DIR / "no2_gprofiler_or_config.json"
+with open(output_path, "w") as f:
+    json.dump(config, f, indent=2)
+print(f"wrote {output_path}")
+
+config = build_config("No2_fixed",
+                    tool_annotations_path=REPO_ROOT / "ape/bio.tools_fragment_no2.json")
+output_path = CONFIGS_DIR / "no2_fixed_config.json"
+with open(output_path, "w") as f:
+    json.dump(config, f, indent=2)
+print(f"wrote {output_path}")
