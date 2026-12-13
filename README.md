@@ -68,7 +68,7 @@ Run the steps in this order from the repository root:
 
 ```bash
 python domain_ref/parser.py          # 1. parse ontology + tool annotations (No2_fixed: python domain_ref/parser.py ape/bio.tools_fragment_no2.json domain_ref/domain_ref_no2.json)
-python specs/extract_specs.py        # 2. extract use-case specs (skip: committed specs also hold hand-added scenario texts this would overwrite)
+python specs/extract_specs.py        # 2. extract use-case specs # 2. extract use-case specs (keeps the hand-added scenario texts; also writes our No2_fixed variant)
 python ape/ape_config.py             # 3. write APE configs
 java -jar ape/APE-2.6.0-executable.jar ape/configs/no1_config.json   # 4. run APE (repeat for no2–no4)
 python llm/run_experiments.py        # 5. query ChatGPT and Claude (80 API calls)
