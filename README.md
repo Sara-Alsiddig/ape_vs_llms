@@ -55,19 +55,19 @@ The full workflow, requirements and component overview are in [docs/requirements
    # a8add954ba9807c1a2c3e30a8476eac475ba1b4d9b910f9bf6e6b533df67472e
    ```
 
-4. Only if you want to query the LLMs, set your API keys:
+4. Only if you want to query the LLMs: the runner goes through the University of Potsdam GPT.UP proxy, which needs the university VPN and a GPT.UP key. Store the key once in the macOS Keychain (`security add-generic-password -a "$USER" -s up_api_key -w`) and load it in every shell:
 
    ```bash
-   export ANTHROPIC_API_KEY=...
-   export OPENAI_API_KEY=...
+   export UP_API_KEY="$(security find-generic-password -a "$USER" -s up_api_key -w 2>/dev/null)"
    ```
+   No1–No4 were queried through the providers' own APIs before the switch; No2_fixed went through the proxy (same model versions and settings, served via Azure).
 
 ## Usage
 
 Run the steps in this order from the repository root:
 
 ```bash
-python domain_ref/parser.py          # 1. parse ontology + tool annotations
+python domain_ref/parser.py          # 1. parse ontology + tool annotations (No2_fixed: python domain_ref/parser.py ape/bio.tools_fragment_no2.json domain_ref/domain_ref_no2.json)
 python specs/extract_specs.py        # 2. extract use-case specs (skip: committed specs also hold hand-added scenario texts this would overwrite)
 python ape/ape_config.py             # 3. write APE configs
 java -jar ape/APE-2.6.0-executable.jar ape/configs/no1_config.json   # 4. run APE (repeat for no2–no4)
@@ -76,7 +76,7 @@ python eval/criteria.py              # 6. compute evaluation criteria
 python eval/build_rating_sheet.py    # 7. build the blind rating sheet
 ```
 
-Optional: `python ape/time_ape.py` measures APE runtimes, and `python llm/run_experiments.py dry_run` writes the prompts without calling any API.
+Optional: `python ape/time_ape.py [use_case ...]` measures APE runtimes (all use cases if none are named; the other rows in `results/ape_timing.json` are kept), and `python llm/run_experiments.py dry_run` writes the prompts without calling any API.
 
 ## Reproducing the results
 
@@ -84,7 +84,7 @@ All LLM outputs and APE's workflow files (CWL, figures) are committed in `result
 
 To regenerate the outputs themselves:
 
-- **APE** (step 4) is deterministic for a given configuration. No2 has no solution (UNSAT), so it produces no CWL files.
+- **APE** (step 4) is deterministic for a given configuration. No2 has no solution (UNSAT), so it produces no CWL files. No2_fixed is our own variant of No2, not a use case from the paper: gprofile_r accepts a Gene ID or protein names (`ape/bio.tools_fragment_no2.json`), and `depend_m` replaces `prev_m`. With these changes APE finds solutions.
 - **LLMs** (step 5) are not deterministic, so new runs will differ. The runner skips runs that already exist, so delete `results/noX/llm/` first to start fresh. The model ID of every response is saved in its `runN.meta.json`.
 
 ## Tests
