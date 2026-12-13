@@ -79,3 +79,23 @@ no4,nl,claude,2,False,True,True,True,4,True,False,msconvert -> comet -> peptidep
 no4,nl,claude,3,False,True,True,True,4,True,False,msconvert -> comet -> peptideprophet -> libra,34890,0,138,0,3.0
 no4,nl,claude,4,False,True,True,True,4,True,False,msconvert -> comet -> peptideprophet -> libra,34890,0,138,0,2.78
 no4,nl,claude,5,False,True,True,True,4,True,False,msconvert -> comet -> peptideprophet -> libra,34890,0,138,0,3.0
+no2_fixed,json,chatgpt,1,False,True,True,True,6,True,False,msconvert -> comet -> peptideprophet -> proteinprophet -> extract_protein_names -> gprofile_r,26270,0,161,0,4.23
+no2_fixed,json,chatgpt,2,False,True,True,True,6,True,False,msconvert -> comet -> peptideprophet -> proteinprophet -> extract_protein_names -> gprofile_r,26270,26267,161,0,3.47
+no2_fixed,json,chatgpt,3,False,True,True,True,6,True,False,msconvert -> comet -> peptideprophet -> proteinprophet -> extract_protein_names -> gprofile_r,26270,26267,161,0,2.97
+no2_fixed,json,chatgpt,4,False,True,True,True,6,True,False,msconvert -> comet -> peptideprophet -> proteinprophet -> extract_protein_names -> gprofile_r,26270,26267,161,0,6.21
+no2_fixed,json,chatgpt,5,False,True,True,True,6,True,False,msconvert -> comet -> peptideprophet -> proteinprophet -> extract_protein_names -> gprofile_r,26270,26267,161,0,3.22
+no2_fixed,json,claude,1,False,True,True,True,6,True,False,msconvert -> comet -> peptideprophet -> proteinprophet -> extract_protein_names -> gprofile_r,35238,0,408,212,4.99
+no2_fixed,json,claude,2,False,True,True,True,6,True,False,msconvert -> comet -> peptideprophet -> proteinprophet -> extract_protein_names -> gprofile_r,35238,0,414,207,4.17
+no2_fixed,json,claude,3,False,True,True,True,6,True,False,msconvert -> comet -> peptideprophet -> proteinprophet -> extract_protein_names -> gprofile_r,35238,0,413,217,4.3
+no2_fixed,json,claude,4,False,True,True,True,6,True,False,msconvert -> comet -> peptideprophet -> proteinprophet -> extract_protein_names -> gprofile_r,35238,0,386,190,4.01
+no2_fixed,json,claude,5,False,True,True,True,6,True,False,msconvert -> comet -> peptideprophet -> proteinprophet -> extract_protein_names -> gprofile_r,35238,0,396,200,3.75
+no2_fixed,nl,chatgpt,1,False,True,True,True,6,True,False,msconvert -> comet -> peptideprophet -> proteinprophet -> extract_protein_names -> gprofile_r,26039,0,161,0,4.0
+no2_fixed,nl,chatgpt,2,False,True,True,True,6,True,False,msconvert -> comet -> peptideprophet -> proteinprophet -> extract_protein_names -> gprofile_r,26039,26036,161,0,3.71
+no2_fixed,nl,chatgpt,3,False,True,True,True,6,True,False,msconvert -> comet -> peptideprophet -> proteinprophet -> extract_protein_names -> gprofile_r,26039,26036,161,0,4.57
+no2_fixed,nl,chatgpt,4,False,True,True,True,6,True,False,msconvert -> comet -> peptideprophet -> proteinprophet -> extract_protein_names -> gprofile_r,26039,26036,161,0,4.96
+no2_fixed,nl,chatgpt,5,False,True,True,True,6,True,False,msconvert -> comet -> peptideprophet -> proteinprophet -> extract_protein_names -> gprofile_r,26039,26036,161,0,5.19
+no2_fixed,nl,claude,1,False,True,True,True,6,True,False,msconvert -> comet -> peptideprophet -> proteinprophet -> extract_protein_names -> gprofile_r,34915,0,381,174,4.76
+no2_fixed,nl,claude,2,False,True,True,True,6,True,False,msconvert -> comet -> peptideprophet -> proteinprophet -> extract_protein_names -> gprofile_r,34915,0,386,179,4.42
+no2_fixed,nl,claude,3,True,True,True,True,6,True,False,msconvert -> comet -> peptideprophet -> proteinprophet -> extract_protein_names -> gprofile_r,34915,0,398,182,4.6
+no2_fixed,nl,claude,4,False,True,True,True,6,True,False,msconvert -> comet -> peptideprophet -> proteinprophet -> extract_protein_names -> gprofile_r,34915,0,402,195,4.17
+no2_fixed,nl,claude,5,False,True,True,True,6,True,False,msconvert -> comet -> peptideprophet -> proteinprophet -> extract_protein_names -> gprofile_r,34915,0,379,178,3.89

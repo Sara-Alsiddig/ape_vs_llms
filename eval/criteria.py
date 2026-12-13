@@ -3,10 +3,14 @@ import csv
 from collections import Counter
 
 from build_rating_sheet import RESULTS_DIR, USE_CASES, parse_llm_response, graph_to_sequence
-from tool_catalog import load_tools
+from tool_catalog import load_tools, DOMAIN_REF_PATH
 from isomorphism_checker import check_llm_against_ape
 from graph_adapters import llm_json_to_graph
-from prompt_builder import load_spec
+from prompt_builder import load_spec, DOMAIN_REFS
+
+# No2_fixed is evaluated here, but not added to the rating sheet's list:
+# the raters already have that sheet.
+USE_CASES = USE_CASES + ["no2_fixed"]
 
 def is_fenced(text):
     # Same fence rule parse_llm_response strips: first line ```json or ```,
@@ -80,6 +84,12 @@ def fits(source, target, ancestors):
     def related(a, b):
         return a == b or a in ancestors.get(b, ()) or b in ancestors.get(a, ())
     return all(any(related(a, b) for a in s for b in t) for s, t in zip(source, target))
+
+def tools_for(use_case):
+    # The tool catalog the LLMs were given for this use case (No2_fixed: the
+    # patched gprofile_r), so the type-chain check uses the same annotations.
+    domain_refs = {k.lower(): v for k, v in DOMAIN_REFS.items()}
+    return load_tools(domain_refs.get(use_case, DOMAIN_REF_PATH))
 
 def type_chain(response, use_case, tools_by_id, ancestors):
     # True if every input slot of every step can be fed by the workflow input
@@ -161,11 +171,10 @@ if __name__ == "__main__":
     for use_case in USE_CASES:
         counts = Counter((r["system"], r["n_steps"]) for r in runs if r["use_case"] == use_case)
         print(f"n_steps {use_case}: {dict(counts)}")
-    tools = load_tools()
-    tools_by_id = {t["id"]: t for t in tools}
-    ancestors = type_ancestors(tools)
     for r in runs:
-        r["type_chain"] = type_chain(r["response"], r["use_case"], tools_by_id, ancestors)
+        tools = tools_for(r["use_case"])
+        r["type_chain"] = type_chain(r["response"], r["use_case"],
+                                     {t["id"]: t for t in tools}, type_ancestors(tools))
     for use_case in USE_CASES:
         counts = Counter(r["type_chain"] for r in runs if r["use_case"] == use_case)
         print(f"type_chain {use_case}: {dict(counts)}")
